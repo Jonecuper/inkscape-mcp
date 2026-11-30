@@ -22,13 +22,19 @@ The skill packages everything an agent needs to be productive with the server:
   (cmd path mangling from Git-Bash, slow first `uv sync`, session restart needed to load
   MCP tools), recipes for the draw → render → inspect vision loop, and a direct stdio test
   harness for when the tools are not yet loaded in the current session.
+- **Raster→SVG recipe via [openvector](https://github.com/Microck/openvector)** — a Rust tracing
+  engine (MIT, npm-distributed native binaries) invoked as a plain CLI through `npx`; it is not
+  an MCP server, but it fills the hole the fake `trace_image` leaves. Benchmarked end-to-end
+  (2026-11-30, IoU-verified): near-perfect on flat multi-color icons, usable as a pixel-accurate
+  master substrate for gradient logos, and a posterized mosaic on photos — where the proven path
+  is a hybrid: keep the photo as `<image>`, take the flat pieces from the trace.
 - **Honesty audit** of the server's tools — verified end-to-end which operations actually
   produce real results and which silently fake success:
 
   | Tool / operation | Verdict |
   |---|---|
   | `create_object`, `export_preview`, `inkscape_file convert/info/validate`, `generate_heraldry`, layers, SMIL animations | ✅ works |
-  | `trace_image` | ❌ returns `success: true` without creating any file (calls a non-existent Inkscape action) |
+  | `trace_image` | ❌ returns `success: true` without creating any file (calls a non-existent Inkscape action) — use openvector instead (see `SKILL.md`) |
   | `generate_barcode_qr` | ❌ renders the data as monospace text, not an actual QR matrix |
   | `create_object` (repeated calls) | ⚠️ each call overwrites the whole document |
 
